@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Tarayıcı Dostu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 356px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, sans-serif;
+      background: #fffbf5;
+      color: #1c1917;
+      font-size: 12.5px;
+    }
+    .top {
+      background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar-pill {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .name-row { display: flex; align-items: center; gap: 6px; }
+    .pet-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      width: 118px;
+      outline: none;
+      border-bottom: 1px dashed rgba(255,255,255,0.45);
+      padding-bottom: 1px;
+    }
+    .pet-name:focus { border-bottom-color: #ffffff; }
+    .lvl-tag {
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(28, 25, 23, 0.24);
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .rank-meta { font-size: 11px; opacity: 0.94; margin-top: 3px; font-weight: 600; }
+    .vis-btn {
+      border: 1px solid rgba(255,255,255,0.38);
+      background: rgba(255,255,255,0.18);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s ease;
+    }
+    .vis-btn:hover { background: rgba(255,255,255,0.3); }
+    .vis-btn.off { background: rgba(28, 25, 23, 0.36); }
+
+    .body { padding: 12px 14px 14px 14px; display: flex; flex-direction: column; gap: 11px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #f1e6d8;
+      border-radius: 11px;
+      padding: 10px 12px;
+      box-shadow: 0 2px 8px rgba(120, 53, 15, 0.04);
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #78716c;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bars { display: flex; flex-direction: column; gap: 6px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; color: #44403c; }
+    .bar-lbl { width: 62px; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 8px; border-radius: 99px; background: #f5efe6; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width .25s ease; }
+    .bar-fill.hunger { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+    .bar-fill.happy { background: linear-gradient(90deg, #10b981, #059669); }
+    .bar-fill.energy { background: linear-gradient(90deg, #0ea5e9, #2563eb); }
+    .bar-fill.xp { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+    .bar-val { width: 52px; text-align: right; font-size: 10.5px; color: #78716c; font-variant-numeric: tabular-nums; }
+
+    .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; }
+    .qbtn {
+      border: 1px solid #ede2d4;
+      background: #fffaf3;
+      color: #292524;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all .12s ease;
+    }
+    .qbtn:hover { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
+    .qbtn.play { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .qbtn.play:hover { background: #fee2e2; border-color: #f87171; }
+
+    .quests { display: flex; flex-direction: column; gap: 5px; }
+    .quest {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #fafaf9;
+      border: 1px solid #f1ece4;
+      font-size: 11.5px;
+      color: #44403c;
+    }
+    .quest.done { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .quest-xp { font-size: 10.5px; font-weight: 700; color: #c2410c; }
+    .quest.done .quest-xp { color: #15803d; }
+
+    .char-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .char-btn {
+      border: 1.5px solid #ede2d4;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all .14s ease;
+    }
+    .char-btn:hover { border-color: #fdba74; background: #fffaf3; }
+    .char-btn.active { border-color: #f97316; background: #fff7ed; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.14); }
+    .char-emoji { font-size: 21px; display: block; margin-bottom: 2px; }
+    .char-name { font-size: 11.5px; font-weight: 700; color: #1c1917; }
+    .char-sub { font-size: 10px; color: #78716c; }
+
+    .acc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .acc-btn {
+      border: 1.5px solid #ede2d4;
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 6px 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: all .12s ease;
+    }
+    .acc-btn:hover:not(:disabled) { border-color: #fdba74; background: #fffaf3; }
+    .acc-btn.active { border-color: #f97316; background: #fff7ed; }
+    .acc-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #fafaf9; }
+    .acc-ic { font-size: 17px; display: block; }
+    .acc-nm { font-size: 10px; font-weight: 600; color: #44403c; margin-top: 2px; display: block; }
+    .acc-lock { font-size: 9px; color: #a8a29e; font-weight: 700; display: block; }
+
+    .perks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .perk {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2.5px 7px;
+      border-radius: 99px;
+      background: #fafaf9;
+      border: 1px solid #e7e5e4;
+      color: #a8a29e;
+    }
+    .perk.on { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+
+    .opts { display: flex; flex-direction: column; gap: 7px; }
+    .opt-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; color: #292524; }
+    .opt-row input[type="checkbox"] { accent-color: #f97316; width: 15px; height: 15px; cursor: pointer; }
+    .seg { display: inline-flex; background: #f5efe6; border-radius: 7px; padding: 2px; gap: 2px; }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #57534e;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: #ffffff; color: #1c1917; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .foot-tip { text-align: center; font-size: 10.5px; color: #a8a29e; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <div id="avatarPill" class="avatar-pill">🐱</div>
+      <div>
+        <div class="name-row">
+          <input id="petName" class="pet-name" type="text" maxlength="16" value="Mochi" title="İsmini değiştirmek için tıkla" />
+          <span id="lvlTag" class="lvl-tag">Sv. 1</span>
+        </div>
+        <div id="rankMeta" class="rank-meta">Yavru Dost • 🔥 1 gün seri</div>
+      </div>
+    </div>
+    <button id="btnToggleVis" class="vis-btn">Gizle</button>
+  </div>
+
+  <div class="body">
+    <div class="card">
+      <div class="sec-title">
+        <span>Durum & Oyun</span>
+        <span id="moodBadge">Keyifli</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row">
+          <span class="bar-lbl">Tokluk</span>
+          <div class="bar-track"><div id="barHunger" class="bar-fill hunger" style="width:85%"></div></div>
+          <span id="valHunger" class="bar-val">85%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">Mutluluk</span>
+          <div class="bar-track"><div id="barHappy" class="bar-fill happy" style="width:88%"></div></div>
+          <span id="valHappy" class="bar-val">88%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">Enerji</span>
+          <div class="bar-track"><div id="barEnergy" class="bar-fill energy" style="width:92%"></div></div>
+          <span id="valEnergy" class="bar-val">92%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">Seviye XP</span>
+          <div class="bar-track"><div id="barXp" class="bar-fill xp" style="width:0%"></div></div>
+          <span id="valXp" class="bar-val">0/80</span>
+        </div>
+      </div>
+      <div class="quick-actions">
+        <button id="btnFeed" class="qbtn">🍖 Besle</button>
+        <button id="btnBall" class="qbtn">🎾 Top At</button>
+        <button id="btnLaser" class="qbtn play">🔴 Lazer</button>
+        <button id="btnInspect" class="qbtn">👀 Yazı Bak</button>
+        <button id="btnPet" class="qbtn">♥ Sev</button>
+        <button id="btnSleep" class="qbtn">💤 Uyut</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>Eğlenceli Aksiyonlar</span>
+        <span style="font-weight:500;color:#a8a29e;">12 hareket</span>
+      </div>
+      <div class="quick-actions" style="margin-top:0;">
+        <button class="qbtn" data-cmd="dance">💃 Dans Et</button>
+        <button class="qbtn" data-cmd="flip">🤸 Takla</button>
+        <button class="qbtn" data-cmd="stretch">🧘 Esne</button>
+        <button class="qbtn" data-cmd="coffee">☕ Kahve</button>
+        <button class="qbtn" data-cmd="bubbles">🫧 Köpük</button>
+        <button class="qbtn" data-cmd="gift">🎁 Sürpriz</button>
+        <button class="qbtn" data-cmd="rocket">🚀 Roket</button>
+        <button class="qbtn" data-cmd="joke">🎭 Şaka</button>
+        <button class="qbtn" data-cmd="motivate">💪 Motive</button>
+        <button class="qbtn" data-cmd="hideSeek">🫥 Saklan</button>
+        <button class="qbtn" data-cmd="spin">🌀 Dön</button>
+        <button class="qbtn" data-cmd="pounce">🎯 Fare Kap</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>Günlük Görevler</span>
+        <span style="font-weight:500;color:#a8a29e;">Bonus XP</span>
+      </div>
+      <div id="questList" class="quests"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>Karakter Seç</span></div>
+      <div id="charGrid" class="char-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>Aksesuarlar & Evrim Efektleri</span>
+        <span id="nextUnlock" style="font-weight:500;color:#a8a29e;"></span>
+      </div>
+      <div id="accGrid" class="acc-grid"></div>
+      <div id="perkList" class="perks"></div>
+    </div>
+
+    <div class="card">
+      <div class="opts">
+        <label class="opt-row">
+          <span>Ekranda özgürce gezinsin</span>
+          <input id="cbWalk" type="checkbox" checked />
+        </label>
+        <label class="opt-row">
+          <span>Konuşma balonları</span>
+          <input id="cbSpeech" type="checkbox" checked />
+        </label>
+        <div class="opt-row">
+          <span>Boyut</span>
+          <div id="sizeSeg" class="seg">
+            <button type="button" class="seg-btn" data-size="sm">Küçük</button>
+            <button type="button" class="seg-btn active" data-size="md">Orta</button>
+            <button type="button" class="seg-btn" data-size="lg">Büyük</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot-tip">Dostunu ekranda istediğin yere sürükle • <strong>Alt + P</strong> ile sakla</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
