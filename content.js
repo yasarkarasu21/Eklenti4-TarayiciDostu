@@ -1024,6 +1024,9 @@
           margin-top: -8px;
           will-change: transform;
         }
+        @media print {
+          .td-wrap, .td-trail-layer, .td-ball, .td-laser { display: none !important; }
+        }
       </style>
       <div id="tdTrailLayer" class="td-trail-layer"></div>
       <div id="tdBall" class="td-ball"></div>
