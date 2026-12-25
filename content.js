@@ -1154,7 +1154,11 @@
   }
 
   function isContextValid() {
-    return typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id && chrome?.storage?.local);
+    try {
+      return typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id && chrome?.storage?.local);
+    } catch (_) {
+      return false;
+    }
   }
 
   async function saveState() {
@@ -2052,34 +2056,36 @@
     }
   }
 
-  chrome.runtime.onMessage.addListener((msg) => {
-    if (!msg || msg.type !== 'TD_COMMAND') return;
-    if (!state.visible) {
-      state.visible = true;
-      saveState();
-      renderPet(true);
-    }
-    handleAction(msg.action);
-  });
-
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes[STORAGE_KEY]?.newValue) {
-      const prevLvl = getLevelInfo(state.xp).lvl;
-      const prevXp = state.xp;
-      state = { ...DEFAULT_STATE, ...changes[STORAGE_KEY].newValue };
-      const nextLvl = getLevelInfo(state.xp).lvl;
-      if (nextLvl > prevLvl) {
-        celebrateUntil = Date.now() + 3400;
-        triggerHop(10);
-        spawnParticle('🎉', '#eab308');
-      } else if (state.xp > prevXp) {
-        happyUntil = Date.now() + 1800;
-        triggerHop(5);
-        spawnParticle('✨', '#f59e0b');
+  if (isContextValid()) {
+    chrome.runtime.onMessage.addListener((msg) => {
+      if (!msg || msg.type !== 'TD_COMMAND') return;
+      if (!state.visible) {
+        state.visible = true;
+        saveState();
+        renderPet(true);
       }
-      renderPet(true);
-    }
-  });
+      handleAction(msg.action);
+    });
+
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes[STORAGE_KEY]?.newValue) {
+        const prevLvl = getLevelInfo(state.xp).lvl;
+        const prevXp = state.xp;
+        state = { ...DEFAULT_STATE, ...changes[STORAGE_KEY].newValue };
+        const nextLvl = getLevelInfo(state.xp).lvl;
+        if (nextLvl > prevLvl) {
+          celebrateUntil = Date.now() + 3400;
+          triggerHop(10);
+          spawnParticle('🎉', '#eab308');
+        } else if (state.xp > prevXp) {
+          happyUntil = Date.now() + 1800;
+          triggerHop(5);
+          spawnParticle('✨', '#f59e0b');
+        }
+        renderPet(true);
+      }
+    });
+  }
 
   document.addEventListener('keydown', (e) => {
     if (e.altKey && (e.key === 'p' || e.key === 'P')) {
