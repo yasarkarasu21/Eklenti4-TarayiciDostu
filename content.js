@@ -1153,9 +1153,21 @@
     }
   }
 
+  function isContextValid() {
+    return typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id && chrome?.storage?.local);
+  }
+
   async function saveState() {
+    if (!isContextValid()) {
+      clearInterval(passiveXpTimer);
+      clearTimeout(walkDecisionTimer);
+      clearTimeout(speechTimer);
+      return;
+    }
     state.lastTick = Date.now();
-    await chrome.storage.local.set({ [STORAGE_KEY]: state });
+    try {
+      await chrome.storage.local.set({ [STORAGE_KEY]: state });
+    } catch (_) {}
   }
 
   function gainXp(amount) {
@@ -1771,6 +1783,10 @@
   function startPassiveXp() {
     clearInterval(passiveXpTimer);
     passiveXpTimer = setInterval(async () => {
+      if (!isContextValid()) {
+        clearInterval(passiveXpTimer);
+        return;
+      }
       if (!document.hidden && state.visible) {
         if (state.sleeping) {
           state.energy = clamp((state.energy ?? 50) + 18, 0, 100);
